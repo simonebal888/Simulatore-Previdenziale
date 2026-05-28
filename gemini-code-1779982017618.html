@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulatore Previdenziale Avanzato</title>
+    <style>
+        :root {
+            --primary: #0f2027;
+            --secondary: #203a43;
+            --accent: #2c5364;
+            --background: #f7f9fc;
+            --text: #2d3748;
+            --card-bg: #ffffff;
+            --winner: #27ae60;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+        }
+
+        h1, h2, h3 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 15px;
+            max-width: 600px;
+            margin: 20px 0;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .pillar-card {
+            border-radius: 8px;
+            padding: 20px;
+            background: #f8fafc;
+            border-top: 6px solid #cbd5e1;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .p1 { border-top-color: #e53e3e; }
+        .p2 { border-top-color: #3182ce; }
+        .p3 { border-top-color: #38a169; }
+        .p4 { border-top-color: #805ad5; }
+
+        .metric-label { font-size: 11px; color: #718096; text-transform: uppercase; font-weight: bold; margin-top: 8px;}
+        .metric-val { font-size: 18px; font-weight: bold; color: #1a202c; margin-bottom: 2px;}
+
+        .slider-box {
+            background: #edf2f7;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 12px 0;
+            -webkit-appearance: none;
+            background: #cbd5e1;
+            height: 10px;
+            border-radius: 5px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--secondary);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .dash-card {
+            flex: 1;
+            min-width: 280px;
+            background: var(--primary);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .dash-card.highlight {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+        }
+
+        .big-number {
+            font-size: 38px;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+
+        .badge {
+            background: #e2e8f0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .badge.young { background: #c6f6d5; color: #22543d; }
+
+        .hidden { display: none; }
+        
+        .analysis-text {
+            background-color: #ebf8ff;
+            border-left: 4px solid #3182ce;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        /* Stili Grafici di Asset Allocation */
+        .chart-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .chart-wrapper {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .asset-bar {
+            display: flex;
+            height: 35px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 15px 0 25px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .bar-segment {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>Simulatore Previdenziale Avanzato</h1>
+        <p>Inserisci il Codice Fiscale per determinare l'orizzonte temporale reale e la stima della posizione di partenza ricalibrata.</p>
+        
+        <div class="form-group">
+            <input type="text" id="cfInput" placeholder="RSSMRA85A01H501W" maxlength="16" value="RSSMRA85A01H501W">
+            <button onclick="elaboraDati()">Esegui Proiezione</button>
+        </div>
+        <div id="ageBadgeArea"></div>
+    </div>
+
+    <!-- RISULTATI -->
+    <div id="resultArea" class="hidden">
+        
+        <!-- POSIZIONE INIZIALE -->
+        <div class="card" style="border-left: 6px solid var(--accent);">
+            <h2>1. Consistenza Posizione Iniziale Bloccata (Nessun Disinvestimento)</h2>
+            <p>I seguenti importi rappresentano lo stock di partenza statico che si rivaluterà autonomamente fino all'età pensionabile:</p>
+            <div class="grid-4">
+                <div class="pillar-card p1">
+                    <span class="badge">Liquidità di Partenza</span>
+                    <div class="metric-val" id="initConto" style="font-size:20px; margin-top:8px;">€ 0</div>
+                </div>
+                <div class="pillar-card p2">
+                    <span class="badge">Assicurativo di Partenza</span>
+                    <div class="metric-val" id="initPolizza" style="font-size:20px; margin-top:8px;">€ 0</div>
+                </div>
+                <div class="pillar-card p3">
+                    <span class="badge">Previdenza di Partenza</span>
+                    <div class="metric-val" id="initFondo" style="font-size:20px; margin-top:8px;">€ 0</div>
+                </div>
+                <div class="pillar-card p4">
+                    <span class="badge">Benchmark di Partenza</span>
+                    <div class="metric-val" id="initBenchmark" style="font-size:20px; margin-top:8px;">€ 0</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MAIN DASHBOARD -->
+        <div class="dashboard">
+            <div class="dash-card highlight">
+                <div class="metric-label" style="color: #e2e8f0;">Capitale Totale Netto a Scadenza</div>
+                <div class="big-number" id="lblCapitaleTotale">€ 0</div>
+                <span id="lblVantaggioFiscale">Risparmio IRPEF: € 0</span>
+            </div>
+            <div class="dash-card" style="background: #2d3748;">
+                <div class="metric-label" style="color: #cbd5e1;">Tasso di Sostituzione Complessivo</div>
+                <div class="big-number" id="lblTassoSostituzione">0%</div>
+                <span id="lblDettaglioTasso">1° Pilastro Pubblico: 55%</span>
+            </div>
+        </div>
+
+        <!-- COMANDI SIMULAZIONE -->
+        <div class="card slider-box">
+            <h3>2. Opzioni di Contribuzione e Allocazione</h3>
+            
+            <p>Definisci la capacità di risparmio annuo aggiuntivo: <strong id="lblBudgetVisualizzato" style="color:var(--secondary); font-size:18px;">€ 15.000</strong></p>
+            <input type="range" id="budgetSlider" min="2000" max="30000" step="1000" value="15000" oninput="calcolaProiezione()">
+            <div class="slider-labels" style="margin-bottom:25px;">
+                <span>€ 2.000</span>
+                <span>€ 16.000</span>
+                <span>€ 30.000</span>
+            </div>
+
+            <p>Seleziona la strategia di allocazione dei nuovi flussi:</p>
+            <input type="range" id="compSlider" min="1" max="3" value="2" oninput="calcolaProiezione()">
+            <div class="slider-labels">
+                <span style="width: 33%;">1. Prudente (55% Liquidità)</span>
+                <span style="width: 34%; text-align: center; color: var(--winner);">2. Bilanciata (Ottimizzazione Oltre il Tetto ★)</span>
+                <span style="width: 33%; text-align: right;">3. Sbilanciata Fondo (Saturazione Massima)</span>
+            </div>
+            
+            <div class="analysis-text" id="lblAnalisiStrategia"></div>
+        </div>
+
+        <!-- COMPOSIZIONE DEI MONTANTI FINALI -->
+        <div class="card">
+            <h2>3. Consolidamento delle Posizioni a Scadenza (Stock + Flussi Fluttuanti)</h2>
+            <div class="grid-4">
+                <div class="pillar-card p1">
+                    <span class="badge">Conto Corrente</span>
+                    <div class="metric-label">Montante Finale Netto</div>
+                    <div class="metric-val" id="p1Versamenti">€ 0</div>
+                    <div class="metric-label">di cui Rendimenti (0.5%)</div>
+                    <div class="metric-val" id="p1Rendimenti" style="color: #e53e3e;">€ 0</div>
+                </div>
+                <div class="pillar-card p2">
+                    <span class="badge">Polizze Vita</span>
+                    <div class="metric-label">Montante Finale Netto</div>
+                    <div class="metric-val" id="p2Versamenti">€ 0</div>
+                    <div class="metric-label">di cui Rendimenti (4.5%)</div>
+                    <div class="metric-val" id="p2Rendimenti" style="color: var(--winner);">€ 0</div>
+                </div>
+                <div class="pillar-card p3">
+                    <span class="badge">Fondo Pensione</span>
+                    <div class="metric-label">Montante Finale Netto</div>
+                    <div class="metric-val" id="p3Versamenti">€ 0</div>
+                    <div class="metric-label">di cui Rendimenti (3.0%)</div>
+                    <div class="metric-val" id="p3Rendimenti">€ 0</div>
+                    <div class="metric-label">Risparmio IRPEF Cumulato</div>
+                    <div class="metric-val" id="p3Deduzione" style="color: var(--winner);">€ 0</div>
+                </div>
+                <div class="pillar-card p4">
+                    <span class="badge">Investimenti Benchmark</span>
+                    <div class="metric-label">Montante Finale Netto</div>
+                    <div class="metric-val" id="p4Versamenti">€ 0</div>
+                    <div class="metric-label">di cui Rendimenti (7.5%)</div>
+                    <div class="metric-val" id="p4Rendimenti" style="color: var(--winner);">€ 0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DETTAGLIO GRAFICO COMPOSIZIONE ASSET ASSEGNATI -->
+        <div class="card">
+            <h2>4. Composizione Dettagliata dei Comparti di Investimento</h2>
+            <p>Rappresentazione strategica dei sottostanti per le linee Assicurativa e di Benchmark:</p>
+            
+            <div class="chart-container">
+                <!-- Grafico Linea Assicurativa -->
+                <div class="chart-wrapper">
+                    <h3>Asset Allocation - Polizze Vita (Ramo I / Gestione Separata)</h3>
+                    <div class="asset-bar">
+                        <div class="bar-segment" style="width: 65%; background-color: #2b6cb0;">65%</div>
+                        <div class="bar-segment" style="width: 20%; background-color: #319795;">20%</div>
+                        <div class="bar-segment" style="width: 15%; background-color: #4a5568;">15%</div>
+                    </div>
+                    <div class="legend-grid">
+                        <div class="legend-item"><div class="legend-color" style="background-color: #2b6cb0;"></div>Titoli di Stato Area Euro</div>
+                        <div class="legend-item"><div class="legend-color" style="background-color: #319795;"></div>Obbligazioni Corporate IG</div>
+                        <div class="legend-item"><div class="legend-color" style="background-color: #4a5568;"></div>Azionario Internazionale Prudent</div>
+                    </div>
+                </div>
+
+                <!-- Grafico Linea Benchmark Finanziario -->
+                <div class="chart-wrapper">
+                    <h3>Asset Allocation - Investimenti Benchmark (ETF Growth)</h3>
+                    <div class="asset-bar">
+                        <div class="bar-segment" style="width: 80%; background-color: #6b46c1;">80%</div>
+                        <div class="bar-segment" style="width: 15%; background-color: #b7791f;">15%</div>
+                        <div class="bar-segment" style="width: 5%; background-color: #718096;">5%</div>
+                    </div>
+                    <div class="legend-grid">
+                        <div class="legend-item"><div class="legend-color" style="background-color: #6b46c1;"></div>Azionario Mercati Sviluppati</div>
+                        <div class="legend-item"><div class="legend-color" style="background-color: #b7791f;"></div>Azionario Paesi Emergenti</div>
+                        <div class="legend-item"><div class="legend-color" style="background-color: #718096;"></div>Materie Prime / Oro</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let profiloUtente = {
+        eta: 40,
+        anniAllaPensione: 27,
+        isGiovane: false,
+        limiteDeduzione: 5300,
+        stipendioRiferimento: 55000,
+        tassoStatoBase: 55,
+        iniziali: { conto: 0, polizza: 0, fondo: 0, benchmark: 0 }
+    };
+
+    function elaboraDati() {
+        const cf = document.getElementById('cfInput').value.trim().toUpperCase();
+        if(cf.length < 15) {
+            alert("Inserisci un codice fiscale valido.");
+            return;
+        }
+
+        const annoCar = cf.substr(6, 2);
+        let annoNascita = parseInt(annoCar);
+        annoNascita += (annoNascita > 26) ? 1900 : 2000;
+        profiloUtente.eta = 2026 - annoNascita;
+        profiloUtente.anniAllaPensione = Math.max(5, 67 - profiloUtente.eta);
+
+        // Generazione Stock Iniziale tarato a 1/6 rispetto alle metriche standard basate sull'età
+        let anzianitaMaturata = Math.max(0, profiloUtente.eta - 25);
+        
+        profiloUtente.iniziali.conto = (anzianitaMaturata * 2000 + 5000) / 6;
+        profiloUtente.iniziali.polizza = (anzianitaMaturata * 3000) / 6;
+        profiloUtente.iniziali.fondo = (anzianitaMaturata * 2500) / 6;
+        profiloUtente.iniziali.benchmark = (anzianitaMaturata * 4000) / 6;
+
+        document.getElementById('initConto').innerText = formatCurrency(profiloUtente.iniziali.conto);
+        document.getElementById('initPolizza').innerText = formatCurrency(profiloUtente.iniziali.polizza);
+        document.getElementById('initFondo').innerText = formatCurrency(profiloUtente.iniziali.fondo);
+        document.getElementById('initBenchmark').innerText = formatCurrency(profiloUtente.iniziali.benchmark);
+
+        if (profiloUtente.eta <= 35) {
+            profiloUtente.isGiovane = true;
+            profiloUtente.limiteDeduzione = 7950;
+            document.getElementById('ageBadgeArea').innerHTML = `<p style="margin-top:10px;"><span class="badge young">Status: Giovane (${profiloUtente.eta} anni)</span> Accumulo residuo: <strong>${profiloUtente.anniAllaPensione} anni</strong>. Limite Fiscale: €7.950.</p>`;
+        } else {
+            profiloUtente.isGiovane = false;
+            profiloUtente.limiteDeduzione = 5300;
+            document.getElementById('ageBadgeArea').innerHTML = `<p style="margin-top:10px;"><span class="badge">Status: Ordinario (${profiloUtente.eta} anni)</span> Accumulo residuo: <strong>${profiloUtente.anniAllaPensione} anni</strong>. Limite Fiscale: €5.300.</p>`;
+        }
+
+        document.getElementById('resultArea').classList.remove('hidden');
+        calcolaProiezione();
+    }
+
+    function calcolaMontanteFlussoAnnuo(quota, tasso, nAnni) {
+        if (quota <= 0) return 0;
+        if (tasso === 0) return quota * nAnni;
+        return quota * ((Math.pow(1 + tasso, nAnni) - 1) / tasso) * (1 + tasso);
+    }
+
+    function calcolaMontanteCapitaleIniziale(capitaleIniziale, tasso, nAnni) {
+        return capitaleIniziale * Math.pow(1 + tasso, nAnni);
+    }
+
+    function calcolaProiezione() {
+        const budgetAnnuale = parseInt(document.getElementById('budgetSlider').value);
+        const sliderAllocation = parseInt(document.getElementById('compSlider').value);
+        const n = profiloUtente.anniAllaPensione;
+
+        document.getElementById('lblBudgetVisualizzato').innerText = formatCurrency(budgetAnnuale);
+
+        let qConto = 0, qPolizza = 0, qFondo = 0, qBenchmark = 0;
+        const tassi = { conto: 0.005, polizza: 0.045, fondo: 0.030, benchmark: 0.075 };
+        const tassoNettoBenchmark = tassi.benchmark * (1 - 0.26); 
+        const aliquotaIrpef = 0.43; 
+        
+        let analisiTesto = "";
+
+        if (sliderAllocation === 1) {
+            qConto = budgetAnnuale * 0.55;
+            qPolizza = budgetAnnuale * 0.15;
+            qFondo = Math.min(budgetAnnuale * 0.10, profiloUtente.limiteDeduzione);
+            qBenchmark = budgetAnnuale - (qConto + qPolizza + qFondo);
+            analisiTesto = "<strong>Analisi Strategia 1 (Prudente):</strong> Allocazione fortemente sbilanciata sulla liquidità. La bassa efficienza del conto corrente frena notevolmente lo sviluppo complessivo.";
+        } else if (sliderAllocation === 2) {
+            qConto = budgetAnnuale * 0.05; 
+            qFondo = Math.min(budgetAnnuale * 0.40, profiloUtente.limiteDeduzione); 
+            
+            let residuoHNWI = budgetAnnuale - (qConto + qFondo);
+            qPolizza = residuoHNWI * 0.35;
+            qBenchmark = residuoHNWI * 0.65; 
+            
+            analisiTesto = `<strong>Analisi Strategia 2 (Migliore ★):</strong> Ottimizzazione Strutturata. Satura l'efficienza fiscale del fondo pensione fino a €${qFondo} ottenendo il massimo rimborso IRPEF. Convoglia l'eccedenza finanziaria pesante nel <strong>4° Pilastro Benchmark ad alto rendimento (7.5%)</strong>, generando un divario proporzionale ed evidente rispetto alla Strategia 3 sui budget alti.`;
+        } else if (sliderAllocation === 3) {
+            qConto = budgetAnnuale * 0.05;
+            qPolizza = budgetAnnuale * 0.05;
+            qBenchmark = budgetAnnuale * 0.05;
+            qFondo = budgetAnnuale - (qConto + qPolizza + qBenchmark);
+            
+            let eccedenza = qFondo - profiloUtente.limiteDeduzione;
+            let notaEccedenza = eccedenza > 0 ? `<br><span style="color:#e53e3e; font-weight:bold;">Inefficienza Rilevata: €${eccedenza.toFixed(0)} non beneficiano di sconti fiscali e restano vincolati a un rendimento del 3.0%, invece di correre al 7.5% sul Benchmark azionario.</span>` : "";
+            
+            analisiTesto = "<strong>Analisi Strategia 3 (Sbilanciata Fondo):</strong> Utile per contribuzioni minime. Tuttavia, per via dei vincoli di deducibilità, all'aumentare del budget genera un forte costo opportunità dovuto all'appiattimento dei rendimenti sul fondo." + notaEccedenza;
+        }
+
+        let mConto = calcolaMontanteCapitaleIniziale(profiloUtente.iniziali.conto, tassi.conto, n) + calcolaMontanteFlussoAnnuo(qConto, tassi.conto, n);
+        let mPolizza = calcolaMontanteCapitaleIniziale(profiloUtente.iniziali.polizza, tassi.polizza, n) + calcolaMontanteFlussoAnnuo(qPolizza, tassi.polizza, n);
+        let mFondo = calcolaMontanteCapitaleIniziale(profiloUtente.iniziali.fondo, tassi.fondo, n) + calcolaMontanteFlussoAnnuo(qFondo, tassi.fondo, n);
+        let mBenchmark = calcolaMontanteCapitaleIniziale(profiloUtente.iniziali.benchmark, tassoNettoBenchmark, n) + calcolaMontanteFlussoAnnuo(qBenchmark, tassoNettoBenchmark, n);
+
+        let quotaDeducibileAnnuale = Math.min(qFondo, profiloUtente.limiteDeduzione);
+        let bFiscaleFondoTotale = quotaDeducibileAnnuale * aliquotaIrpef * n;
+
+        let capitaleTotale = mConto + mPolizza + mFondo + mBenchmark + bFiscaleFondoTotale;
+
+        let renditaPresuntaAnnuat = capitaleTotale / 22; 
+        let tassoIntegrativo = (renditaPresuntaAnnuat / profiloUtente.stipendioRiferimento) * 100;
+        let tassoTotale = profiloUtente.tassoStatoBase + tassoIntegrativo;
+
+        let rConto = Math.max(0, mConto - profiloUtente.iniziali.conto - (qConto * n));
+        let rPolizza = Math.max(0, mPolizza - profiloUtente.iniziali.polizza - (qPolizza * n));
+        let rFondo = Math.max(0, mFondo - profiloUtente.iniziali.fondo - (qFondo * n));
+        let rBenchmark = Math.max(0, mBenchmark - profiloUtente.iniziali.benchmark - (qBenchmark * n));
+
+        document.getElementById('lblCapitaleTotale').innerText = formatCurrency(capitaleTotale);
+        document.getElementById('lblVantaggioFiscale').innerHTML = `Risparmio fiscale IRPEF totale generato dai nuovi flussi: <strong>${formatCurrency(bFiscaleFondoTotale)}</strong>`;
+        document.getElementById('lblTassoSostituzione').innerText = `${tassoTotale.toFixed(1)}%`;
+        document.getElementById('lblDettaglioTasso').innerText = `1° Pilastro Pubblico: ${profiloUtente.tassoStatoBase}% | Integrazione Privata: +${tassoIntegrativo.toFixed(1)}%`;
+
+        document.getElementById('p1Versamenti').innerText = formatCurrency(mConto);
+        document.getElementById('p1Rendimenti').innerText = formatCurrency(rConto);
+
+        document.getElementById('p2Versamenti').innerText = formatCurrency(mPolizza);
+        document.getElementById('p2Rendimenti').innerText = formatCurrency(rPolizza);
+
+        document.getElementById('p3Versamenti').innerText = formatCurrency(mFondo);
+        document.getElementById('p3Rendimenti').innerText = formatCurrency(rFondo);
+        document.getElementById('p3Deduzione').innerText = formatCurrency(bFiscaleFondoTotale);
+
+        document.getElementById('p4Versamenti').innerText = formatCurrency(mBenchmark);
+        document.getElementById('p4Rendimenti').innerText = formatCurrency(rBenchmark);
+
+        document.getElementById('lblAnalisiStrategia').innerHTML = analisiTesto;
+    }
+
+    function formatCurrency(value) {
+        return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(value);
+    }
+</script>
+
+</body>
+</html>
